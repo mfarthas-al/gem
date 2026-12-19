@@ -176,3 +176,13 @@
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
+
+/* Diagonal light sweep across a card on hover */
+.shine {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.32) 48%, rgba(255, 246, 222, 0.12) 54%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 1.3s var(--ease-lux);
+}
+.group:hover .shine { transform: translateX(130%); }
+@media (prefers-reduced-motion: reduce) { .shine { display: none; } }

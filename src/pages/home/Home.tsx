@@ -204,11 +204,10 @@ function Featured() {
 
 /* ------------------------------------------------------------ heritage */
 function Heritage() {
-  const royal = products[0].look.color
   const steps = [
     { n: '01', label: 'Rough', t: 'The Source', d: 'Hand-dug from illam gem gravels in Ratnapura, Elahera and Okkampitiya, as it has been for centuries.', image: img.roughSapphire, cta: 'Our heritage', to: '/heritage' },
-    { n: '02', label: 'Preform', t: 'The Cut', d: 'Our master lapidaries in Beruwala study each crystal for days before the first facet is placed.', look: { ...products[2].look, color: royal }, cta: 'Meet our cutters', to: '/about' },
-    { n: '03', label: 'Polish', t: 'The Selection', d: 'Fewer than one in twenty stones meets our standard for colour, clarity and brilliance.', look: products[0].look, cta: 'Shop the selection', to: '/gemstones?type=blue-sapphire' },
+    { n: '02', label: 'Preform', t: 'The Cut', d: 'Our master lapidaries in Beruwala study each crystal for days before the first facet is placed.', image: img.lapidary, cta: 'Meet our cutters', to: '/about' },
+    { n: '03', label: 'Polish', t: 'The Selection', d: 'Fewer than one in twenty stones meets our standard for colour, clarity and brilliance.', look: products[7].look, cta: 'Shop the selection', to: '/gemstones?type=blue-sapphire' },
   ]
   return (
     <section className="relative overflow-hidden bg-ivory py-24 lg:py-36">
@@ -261,27 +260,48 @@ function Heritage() {
       {/* River gravel to radiance */}
       <div className="container-lux mt-32 lg:mt-44">
         <SectionIntro eyebrow="The journey" title={<>From river gravel <em className="text-sapphire">to radiance</em></>} />
-        <div className="mt-16 grid gap-16 md:mt-20 md:grid-cols-3 md:gap-8 lg:gap-14">
+        <div className="mt-20 grid gap-20 md:grid-cols-3 md:gap-10 lg:mt-24 lg:gap-16">
           {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 120} className={cx('flex flex-col items-center text-center', i === 1 && 'md:-mt-5')}>
-              <div className="group relative w-full max-w-[300px]">
-                {/* Circle with a white ring, like a gem tray */}
-                <div className="relative aspect-square overflow-hidden rounded-full border-[10px] border-white bg-[radial-gradient(circle_at_50%_40%,#fbfaf8_0%,#efedea_55%,#e3e0db_100%)] shadow-[0_30px_60px_-24px_rgba(10,20,38,0.28),0_0_0_1px_rgba(23,24,29,0.04)]">
+            <Reveal key={s.n} delay={i * 120} className="flex flex-col items-center text-center">
+              <Link to={s.to} className="group relative block w-full max-w-[310px]" aria-label={`${s.t}: ${s.cta}`}>
+                {/* Outer gold frame that opens out on hover */}
+                <div className="arch pointer-events-none absolute -inset-3 border border-gold/45 transition-all duration-700 ease-lux group-hover:-inset-[18px] group-hover:border-gold/80" />
+                <span className="absolute -top-[22px] left-1/2 z-10 -translate-x-1/2 bg-ivory px-2 text-gold transition-transform duration-700 ease-lux group-hover:-translate-y-1.5" aria-hidden>
+                  <svg viewBox="0 0 12 12" className="size-3 fill-current"><path d="M6 0 7.2 4.8 12 6 7.2 7.2 6 12 4.8 7.2 0 6 4.8 4.8z" /></svg>
+                </span>
+
+                {/* The arch itself: white ring, inner gold hairline, light sweep */}
+                <div className="arch relative aspect-[4/5] overflow-hidden border-[6px] border-white bg-midnight shadow-[0_30px_60px_-28px_rgba(10,20,38,0.55),0_0_0_1px_rgba(179,146,87,0.25)] transition-all duration-700 ease-lux group-hover:-translate-y-2 group-hover:shadow-[0_44px_80px_-30px_rgba(10,20,38,0.7),0_0_0_1px_rgba(179,146,87,0.5)]">
                   {s.image ? (
-                    <img src={s.image} alt="Rough Ceylon sapphire" className="size-full object-cover transition-transform duration-[1600ms] ease-lux group-hover:scale-105" loading="lazy" />
+                    <img src={s.image} alt="" className="size-full object-cover transition-transform duration-[1600ms] ease-lux group-hover:scale-110" loading="lazy" />
                   ) : (
-                    <GemImage look={s.look!} alt={i === 1 ? 'Sapphire after cutting' : 'Polished Ceylon sapphire'} className="absolute -inset-[4%] transition-transform duration-[1600ms] ease-lux group-hover:scale-105" />
+                    <div className="grid size-full place-items-center bg-[radial-gradient(ellipse_at_50%_42%,#2a4a92_0%,#12234a_45%,#0a1426_80%)]">
+                      <div className="absolute inset-[18%] rounded-full bg-sapphire-bright/20 blur-3xl transition-opacity duration-700 group-hover:opacity-100 opacity-60" />
+                      <GemImage look={s.look!} alt="Polished sapphire" dark className="relative w-[82%] aspect-square transition-transform duration-[1600ms] ease-lux group-hover:scale-110 group-hover:-rotate-3" />
+                    </div>
                   )}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight/55 via-midnight/0 to-midnight/10" />
+                  <div className="arch pointer-events-none absolute inset-3 border border-gold-light/45 transition-all duration-700 group-hover:inset-4 group-hover:border-gold-light/90" />
+                  <span className="shine" aria-hidden />
                 </div>
-                <span className={cx(
-                  'absolute -bottom-6 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border-4 border-ivory font-serif text-lg italic shadow-md',
-                  i === 1 ? 'bg-gold text-midnight' : 'bg-midnight text-gold-light',
-                )}>{s.n}</span>
-              </div>
-              <p className="eyebrow mt-12 text-[10px] text-gold-dark">{s.label}</p>
+
+                {/* Soft glow under the arch on hover */}
+                <div className="pointer-events-none absolute -bottom-6 left-1/2 h-10 w-3/4 -translate-x-1/2 rounded-[50%] bg-gold/30 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100" />
+
+                {/* Numbered medallion with a gold gradient ring */}
+                <span className="absolute -bottom-7 left-1/2 z-10 grid size-[60px] -translate-x-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#efe2bf_0%,#b39257_45%,#7d6233_100%)] p-[2px] shadow-[0_10px_24px_-8px_rgba(10,20,38,0.5)] transition-transform duration-700 ease-lux group-hover:-translate-y-1 group-hover:rotate-[360deg]">
+                  <span className={cx(
+                    'grid size-full place-items-center rounded-full border-[3px] font-serif text-xl italic',
+                    i === 1 ? 'border-midnight bg-midnight text-gold-light' : 'border-ivory bg-ivory text-gold-dark',
+                  )}>{s.n}</span>
+                </span>
+              </Link>
+
+              <p className="eyebrow mt-14 text-[10px] text-gold-dark">{s.label}</p>
               <h3 className="mt-2 text-[34px] text-midnight">{s.t}</h3>
-              <p className="mx-auto mt-3 max-w-[300px] text-[14px] leading-relaxed text-stone">{s.d}</p>
-              <Link to={s.to} className={cx('btn mt-8', i === 1 ? 'btn-gold' : 'btn-outline-dark')}>{s.cta} <ArrowRight className="size-4" strokeWidth={1.5} /></Link>
+              <Ornament className="mt-3 justify-center" />
+              <p className="mx-auto mt-4 max-w-[300px] text-[14px] leading-relaxed text-stone">{s.d}</p>
+              <Link to={s.to} className="link-lux mt-6 text-sapphire">{s.cta} <ArrowRight className="size-4" strokeWidth={1.5} /></Link>
             </Reveal>
           ))}
         </div>
