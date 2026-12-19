@@ -8,6 +8,7 @@ import { GemImage, ProductCard } from '../../components/product/ProductCard'
 import { collections } from '../../data/collections'
 import { featuredProducts, products } from '../../data/products'
 import { img } from '../../data/images'
+import { cx } from '../../lib/format'
 import { WebGLBoundary, useWebGL } from '../../lib/webgl'
 import { GemIllustration } from '../../components/product/GemIllustration'
 
@@ -203,10 +204,11 @@ function Featured() {
 
 /* ------------------------------------------------------------ heritage */
 function Heritage() {
+  const royal = products[0].look.color
   const steps = [
-    { n: '01', label: 'Rough', t: 'The Source', d: 'Hand-dug from illam gem gravels in Ratnapura, Elahera and Okkampitiya, as it has been for centuries.', image: img.roughSapphire },
-    { n: '02', label: 'Preform', t: 'The Cut', d: 'Our master lapidaries in Beruwala study each crystal for days before the first facet is placed.', image: img.lapidary },
-    { n: '03', label: 'Polish', t: 'The Selection', d: 'Fewer than one in twenty stones meets our standard for colour, clarity and brilliance.', look: products[7].look },
+    { n: '01', label: 'Rough', t: 'The Source', d: 'Hand-dug from illam gem gravels in Ratnapura, Elahera and Okkampitiya, as it has been for centuries.', image: img.roughSapphire, cta: 'Our heritage', to: '/heritage' },
+    { n: '02', label: 'Preform', t: 'The Cut', d: 'Our master lapidaries in Beruwala study each crystal for days before the first facet is placed.', look: { ...products[2].look, color: royal }, cta: 'Meet our cutters', to: '/about' },
+    { n: '03', label: 'Polish', t: 'The Selection', d: 'Fewer than one in twenty stones meets our standard for colour, clarity and brilliance.', look: products[0].look, cta: 'Shop the selection', to: '/gemstones?type=blue-sapphire' },
   ]
   return (
     <section className="relative overflow-hidden bg-ivory py-24 lg:py-36">
@@ -259,24 +261,27 @@ function Heritage() {
       {/* River gravel to radiance */}
       <div className="container-lux mt-32 lg:mt-44">
         <SectionIntro eyebrow="The journey" title={<>From river gravel <em className="text-sapphire">to radiance</em></>} />
-        <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-14">
+        <div className="mt-16 grid gap-16 md:mt-20 md:grid-cols-3 md:gap-8 lg:gap-14">
           {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 120} className="text-center">
-              <div className="relative mx-auto w-full max-w-[300px]">
-                <div className="arch relative aspect-[4/5] overflow-hidden bg-midnight shadow-[0_30px_60px_-30px_rgba(10,20,38,0.5)]">
+            <Reveal key={s.n} delay={i * 120} className={cx('flex flex-col items-center text-center', i === 1 && 'md:-mt-5')}>
+              <div className="group relative w-full max-w-[300px]">
+                {/* Circle with a white ring, like a gem tray */}
+                <div className="relative aspect-square overflow-hidden rounded-full border-[10px] border-white bg-[radial-gradient(circle_at_50%_40%,#fbfaf8_0%,#efedea_55%,#e3e0db_100%)] shadow-[0_30px_60px_-24px_rgba(10,20,38,0.28),0_0_0_1px_rgba(23,24,29,0.04)]">
                   {s.image ? (
-                    <img src={s.image} alt="" className="size-full object-cover transition-transform duration-[1600ms] ease-lux hover:scale-105" loading="lazy" />
+                    <img src={s.image} alt="Rough Ceylon sapphire" className="size-full object-cover transition-transform duration-[1600ms] ease-lux group-hover:scale-105" loading="lazy" />
                   ) : (
-                    <div className="grid size-full place-items-center bg-[radial-gradient(ellipse_at_50%_45%,#24407f,#0a1426_75%)]">
-                      <GemImage look={s.look!} alt="Polished sapphire" dark className="w-[80%] aspect-square" />
-                    </div>
+                    <GemImage look={s.look!} alt={i === 1 ? 'Sapphire after cutting' : 'Polished Ceylon sapphire'} className="absolute -inset-[4%] transition-transform duration-[1600ms] ease-lux group-hover:scale-105" />
                   )}
                 </div>
-                <span className="absolute -bottom-6 left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full border border-gold bg-ivory font-serif text-lg italic text-gold-dark">{s.n}</span>
+                <span className={cx(
+                  'absolute -bottom-6 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border-4 border-ivory font-serif text-lg italic shadow-md',
+                  i === 1 ? 'bg-gold text-midnight' : 'bg-midnight text-gold-light',
+                )}>{s.n}</span>
               </div>
               <p className="eyebrow mt-12 text-[10px] text-gold-dark">{s.label}</p>
               <h3 className="mt-2 text-[34px] text-midnight">{s.t}</h3>
               <p className="mx-auto mt-3 max-w-[300px] text-[14px] leading-relaxed text-stone">{s.d}</p>
+              <Link to={s.to} className={cx('btn mt-8', i === 1 ? 'btn-gold' : 'btn-outline-dark')}>{s.cta} <ArrowRight className="size-4" strokeWidth={1.5} /></Link>
             </Reveal>
           ))}
         </div>
