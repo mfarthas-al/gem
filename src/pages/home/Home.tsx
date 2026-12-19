@@ -8,8 +8,17 @@ import { GemImage, ProductCard } from '../../components/product/ProductCard'
 import { collections } from '../../data/collections'
 import { featuredProducts, products } from '../../data/products'
 import { img } from '../../data/images'
+import { WebGLBoundary, useWebGL } from '../../lib/webgl'
+import { GemIllustration } from '../../components/product/GemIllustration'
 
 const HeroGem = lazy(() => import('../../three/HeroGem'))
+
+function HeroStone() {
+  const gl = useWebGL((s) => s.ok)
+  const still = <div className="grid size-full place-items-center"><GemIllustration look={heroStone.look} className="float-slow size-[46%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]" /></div>
+  if (!gl) return still
+  return <WebGLBoundary fallback={still}><Suspense fallback={null}><HeroGem look={heroStone.look} /></Suspense></WebGLBoundary>
+}
 const heroStone = products[0]
 
 /* ------------------------------------------------------------------ hero */
@@ -47,7 +56,7 @@ function Hero() {
           <div className="fade-in absolute inset-[14%] rounded-full border border-gold-light/10" style={{ animationDelay: '500ms' }} />
           <div className="absolute inset-[22%] rounded-full bg-sapphire-bright/25 blur-[70px]" />
           <div className="fade-in absolute inset-0" style={{ animationDelay: '400ms' }}>
-            <Suspense fallback={null}><HeroGem look={heroStone.look} /></Suspense>
+            <HeroStone />
           </div>
           <Link
             to={`/gemstones/${heroStone.slug}`}

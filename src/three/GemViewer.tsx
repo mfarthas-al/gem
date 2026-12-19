@@ -11,6 +11,8 @@ import { Gem } from './Gem'
 import { lightingPresets, type LightingPreset } from './studioEnv'
 import { galleryViews, views, viewPosition, type GemView } from './views'
 import { useGemImage } from './GemSnapshots'
+import { WebGLBoundary, useWebGL } from '../lib/webgl'
+import { GemIllustration } from '../components/product/GemIllustration'
 
 const HOME = new THREE.Vector3(...viewPosition({ ...views.hero, distance: 7.4 }))
 const MIN_D = 2.6
@@ -105,7 +107,28 @@ function Thumb({ product, view, active, onClick }: { product: Product; view: Gem
   )
 }
 
+/** Shown instead of the 3D stage when the browser cannot render WebGL. */
+function ViewerFallback({ product }: { product: Product }) {
+  return (
+    <div className="relative grid aspect-square place-items-center overflow-hidden bg-midnight sm:aspect-[5/4] lg:aspect-auto lg:h-[min(76vh,760px)]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#1f3466_0%,#0f1d3b_38%,#0a1426_62%,#060b16_100%)]" />
+      <div className="pointer-events-none absolute left-1/2 top-[70%] h-16 w-[40%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
+      <GemIllustration look={product.look} className="float-slow relative size-[52%] max-w-[420px] drop-shadow-[0_30px_40px_rgba(0,0,0,0.5)]" />
+      <div className="absolute inset-x-4 bottom-4 mx-auto max-w-md border border-white/10 bg-midnight/80 px-4 py-3 text-center text-[12px] leading-relaxed text-ivory/75">
+        <span className="eyebrow mb-1 block text-[9px] text-gold-light">3D view unavailable</span>
+        Your browser has hardware acceleration turned off. Turn it on in your browser settings to rotate and zoom this stone in 3D.
+      </div>
+    </div>
+  )
+}
+
 export function GemViewer({ product }: { product: Product }) {
+  const gl = useWebGL((s) => s.ok)
+  if (!gl) return <ViewerFallback product={product} />
+  return <WebGLBoundary fallback={<ViewerFallback product={product} />}><GemViewer3D product={product} /></WebGLBoundary>
+}
+
+function GemViewer3D({ product }: { product: Product }) {
   const [mode, setMode] = useState<'3d' | GemView>('3d')
   const [preset, setPreset] = useState<LightingPreset>('studio')
   const [autoRotate, setAutoRotate] = useState(true)

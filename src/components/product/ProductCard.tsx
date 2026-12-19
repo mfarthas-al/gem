@@ -5,14 +5,26 @@ import { useGemImage } from '../../three/GemSnapshots'
 import type { GemView } from '../../three/views'
 import { useShop, useUI } from '../../store/shop'
 import { cx, usd } from '../../lib/format'
+import { useWebGL } from '../../lib/webgl'
+import { GemIllustration } from './GemIllustration'
 
 /** A rendered gem on a soft spotlight, with a contact shadow. */
 export function GemImage({
   look, view = 'hero', className, alt, dark,
 }: { look: GemLook; view?: GemView; className?: string; alt: string; dark?: boolean }) {
+  const gl = useWebGL((s) => s.ok)
   const url = useGemImage(look, view)
+  if (!gl) {
+    return (
+      <div className={cx('grid place-items-center', !/\b(absolute|fixed)\b/.test(className ?? '') && 'relative', className)}>
+        <div className={cx('absolute bottom-[14%] left-1/2 h-[9%] w-[52%] -translate-x-1/2 rounded-[50%] blur-xl', dark ? 'bg-black/50' : 'bg-midnight/20')} />
+        <GemIllustration look={look} className={cx('absolute inset-0 m-auto', view === 'macro' ? 'size-[88%]' : 'size-[62%]')} />
+        <span className="sr-only">{alt}</span>
+      </div>
+    )
+  }
   return (
-    <div className={cx('relative grid place-items-center', className)}>
+    <div className={cx('grid place-items-center', !/\b(absolute|fixed)\b/.test(className ?? '') && 'relative', className)}>
       <div className={cx('absolute bottom-[14%] left-1/2 h-[9%] w-[52%] -translate-x-1/2 rounded-[50%] blur-xl', dark ? 'bg-black/50' : 'bg-midnight/20')} />
       {url ? (
         <img src={url} alt={alt} draggable={false} className="relative size-full object-contain transition-opacity duration-700" />

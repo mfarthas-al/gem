@@ -156,3 +156,8 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal, .rise, .fade-in { opacity: 1; transform: none; }
 }
+
+/* Gentle float for the illustrated (non-3D) gem fallback */
+@keyframes float-slow { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+.float-slow { animation: float-slow 6s var(--ease-lux) infinite; }
+@media (prefers-reduced-motion: reduce) { .float-slow { animation: none; } }

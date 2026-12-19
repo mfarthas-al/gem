@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { CartDrawer, MobileMenu, SearchOverlay, Toasts } from './components/layout/Overlays'
 import { GemSnapshotRenderer } from './three/GemSnapshots'
+import { WebGLBoundary, useWebGL } from './lib/webgl'
 import Home from './pages/home/Home'
 import CollectionPage from './pages/Collection'
 import ProductPage from './pages/Product'
@@ -20,6 +21,7 @@ function ScrollToTop() {
 
 function Layout() {
   const { pathname } = useLocation()
+  const gl = useWebGL((s) => s.ok)
   return (
     <>
       <ScrollToTop />
@@ -32,7 +34,7 @@ function Layout() {
       <SearchOverlay />
       <CartDrawer />
       <Toasts />
-      <GemSnapshotRenderer />
+      {gl && <WebGLBoundary><GemSnapshotRenderer /></WebGLBoundary>}
     </>
   )
 }
