@@ -153,7 +153,7 @@ function CollectionsRail() {
         />
       </div>
 
-      <Reveal className="mt-14 lg:mt-20">
+      <Reveal className="container-lux mt-14 lg:mt-20">
         <div className="marquee marquee-fade py-6">
           <div className="marquee-track" style={{ ['--marquee-duration' as string]: '70s' }}>
             {[0, 1].map((copy) => (
