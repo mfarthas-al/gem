@@ -161,3 +161,18 @@
 @keyframes float-slow { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 .float-slow { animation: float-slow 6s var(--ease-lux) infinite; }
 @media (prefers-reduced-motion: reduce) { .float-slow { animation: none; } }
+
+/* Endless horizontal marquee (collections rail). Track holds two identical copies and slides by half. */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 60s) linear infinite; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track { animation-play-state: paused; }
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}

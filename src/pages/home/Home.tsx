@@ -1,7 +1,7 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowLeft, ShieldCheck, Gem as GemIcon, Award, Landmark, Leaf, Truck, RotateCcw, BadgeCheck, ChevronDown,
+  ArrowRight, ShieldCheck, Gem as GemIcon, Award, Landmark, Leaf, Truck, RotateCcw, BadgeCheck, ChevronDown,
 } from 'lucide-react'
 import { Reveal, SectionIntro, Ornament, Eyebrow } from '../../components/ui/primitives'
 import { GemImage, ProductCard } from '../../components/product/ProductCard'
@@ -119,43 +119,60 @@ function TrustStrip() {
 }
 
 /* ----------------------------------------------------- collections rail */
-function CollectionsRail() {
-  const rail = useRef<HTMLDivElement>(null)
-  const scroll = (dir: number) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: 'smooth' })
+function CollectionCard({ c, i, hidden }: { c: (typeof collections)[number]; i: number; hidden?: boolean }) {
   return (
-    <section id="collections" className="scroll-mt-24 bg-ivory py-24 lg:py-36">
-      <div className="container-lux">
-        <div className="flex flex-col items-center justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionIntro
-            align="left"
-            eyebrow="The Collections"
-            title={<>Seven colours of <em className="text-sapphire">Ceylon</em></>}
-            text="Sri Lanka yields corundum in almost every colour of the spectrum. Explore our signature collections, each hand-selected in Ratnapura."
-          />
-          <div className="hidden gap-2 lg:flex">
-            <button onClick={() => scroll(-1)} aria-label="Previous collections" className="grid size-12 place-items-center rounded-full border border-ink/20 text-ink transition-colors hover:border-midnight hover:bg-midnight hover:text-ivory"><ArrowLeft className="size-4" strokeWidth={1.3} /></button>
-            <button onClick={() => scroll(1)} aria-label="Next collections" className="grid size-12 place-items-center rounded-full border border-ink/20 text-ink transition-colors hover:border-midnight hover:bg-midnight hover:text-ivory"><ArrowRight className="size-4" strokeWidth={1.3} /></button>
-          </div>
+    <Link
+      to={`/gemstones?type=${c.type}`}
+      tabIndex={hidden ? -1 : undefined}
+      className="group block w-[68vw] max-w-[290px] shrink-0 sm:w-[290px]"
+    >
+      <div className="arch relative aspect-[3/4.2] overflow-hidden bg-[radial-gradient(ellipse_at_50%_38%,#203a75_0%,#12234a_45%,#0a1426_100%)] shadow-[0_24px_50px_-28px_rgba(10,20,38,0.55)] transition-transform duration-700 ease-lux group-hover:-translate-y-1.5">
+        <div className="arch absolute inset-3 border border-gold-light/25 transition-colors duration-700 group-hover:border-gold-light/60" />
+        <span className="absolute left-1/2 top-[13%] -translate-x-1/2 font-serif text-sm italic text-gold-light/80">{String(i + 1).padStart(2, '0')}</span>
+        <GemImage look={c.look} alt={hidden ? '' : c.name} dark className="absolute inset-x-[10%] top-[16%] aspect-square transition-transform duration-[1400ms] ease-lux group-hover:-translate-y-2 group-hover:scale-110" />
+        <div className="absolute inset-x-0 bottom-0 p-6 text-center">
+          <h3 className="text-[30px] text-ivory">{c.name}</h3>
+          <p className="mx-auto mt-2 max-w-[220px] text-[12.5px] leading-relaxed text-ivory/60">{c.blurb}</p>
+          <span className="link-lux mt-5 text-[10px] text-gold-light">Explore <ArrowRight className="size-3.5" strokeWidth={1.5} /></span>
         </div>
       </div>
-      <div ref={rail} className="scrollbar-none mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 sm:scroll-px-8 sm:px-8 lg:mt-20 lg:gap-6 lg:px-[max(3rem,calc((100vw-1320px)/2+3rem))] lg:scroll-px-[max(3rem,calc((100vw-1320px)/2+3rem))]">
-        {collections.map((c, i) => (
-          <Reveal key={c.type} delay={i * 70} className="snap-start">
-            <Link to={`/gemstones?type=${c.type}`} className="group block w-[72vw] max-w-[300px] sm:w-[300px]">
-              <div className="arch relative aspect-[3/4.2] overflow-hidden bg-[radial-gradient(ellipse_at_50%_38%,#203a75_0%,#12234a_45%,#0a1426_100%)]">
-                <div className="arch absolute inset-3 border border-gold-light/25 transition-colors duration-700 group-hover:border-gold-light/60" />
-                <span className="absolute left-1/2 top-[13%] -translate-x-1/2 font-serif text-sm italic text-gold-light/80">{String(i + 1).padStart(2, '0')}</span>
-                <GemImage look={c.look} alt={c.name} dark className="absolute inset-x-[10%] top-[16%] aspect-square transition-transform duration-[1400ms] ease-lux group-hover:-translate-y-2 group-hover:scale-110" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-center">
-                  <h3 className="text-[30px] text-ivory">{c.name}</h3>
-                  <p className="mx-auto mt-2 max-w-[220px] text-[12.5px] leading-relaxed text-ivory/60">{c.blurb}</p>
-                  <span className="link-lux mt-5 text-[10px] text-gold-light">Explore <ArrowRight className="size-3.5" strokeWidth={1.5} /></span>
-                </div>
-              </div>
-            </Link>
-          </Reveal>
-        ))}
+    </Link>
+  )
+}
+
+/** "Seven colours of Ceylon": a slow, endlessly running row of collection cards (pauses on hover). */
+function CollectionsRail() {
+  return (
+    <section id="collections" className="scroll-mt-24 overflow-hidden bg-ivory py-24 lg:py-36">
+      <div className="container-lux">
+        <SectionIntro
+          eyebrow="The Collections"
+          title={<>Seven colours of <em className="text-sapphire">Ceylon</em></>}
+          text="Sri Lanka yields corundum in almost every colour of the spectrum. Explore our signature collections, each hand-selected in Ratnapura."
+        />
       </div>
+
+      <Reveal className="mt-14 lg:mt-20">
+        <div className="marquee marquee-fade py-6">
+          <div className="marquee-track" style={{ ['--marquee-duration' as string]: '70s' }}>
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex gap-5 pr-5 lg:gap-7 lg:pr-7" aria-hidden={copy === 1 || undefined}>
+                {collections.map((c, i) => <CollectionCard key={c.type} c={c} i={i} hidden={copy === 1} />)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal className="mt-12 flex flex-col items-center text-center lg:mt-16">
+        <div className="flex items-center gap-5">
+          <span className="h-px w-16 bg-gradient-to-r from-transparent to-gold/60 sm:w-28" />
+          <span className="font-serif text-lg tracking-[0.28em] text-midnight">SERENDIB</span>
+          <span className="h-px w-16 bg-gradient-to-l from-transparent to-gold/60 sm:w-28" />
+        </div>
+        <span className="eyebrow mt-2 text-[10px] text-gold-dark">Heritage · Craftsmanship · Excellence</span>
+        <Link to="/collections" className="link-lux mt-8 text-sapphire">View all collections <ArrowRight className="size-4" strokeWidth={1.5} /></Link>
+      </Reveal>
     </section>
   )
 }
